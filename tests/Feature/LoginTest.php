@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Exceptions\TokenRequestFailedException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use App\Models\User;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\Client;
 
@@ -44,6 +46,7 @@ class LoginTest extends TestCase
 
     public function test_login_fails_with_wrong_password()
     {
+        Exceptions::fake();
         // Arrange
         $client = Client::factory()->asPasswordClient()->create();
         config(['passport.client_id' => $client->id]);
@@ -64,10 +67,13 @@ class LoginTest extends TestCase
         ]);
 
         $response->assertStatus(401);
+
+        Exceptions::assertNotReported(TokenRequestFailedException::class);
     }
 
     public function test_login_returns_500_when_client_is_misconfigured()
     {
+        Exceptions::fake();
         // Arrange
         $client = Client::factory()->asPasswordClient()->create();
         config(['passport.client_id' => $client->id]);
@@ -88,5 +94,7 @@ class LoginTest extends TestCase
         ]);
 
         $response->assertStatus(500);
+
+        Exceptions::assertReported(TokenRequestFailedException::class);
     }
 }
