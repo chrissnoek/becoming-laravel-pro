@@ -41,9 +41,4 @@ class TokenRequestFailedException extends Exception
     {
         return $this->error === 'invalid_grant';
     }
-
-    public function report(): bool
-    {
-        return $this->isInvalidCredentials();
-    }
 }

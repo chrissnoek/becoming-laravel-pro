@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AuthLoginRequest;
 use App\Http\Requests\AuthRegisterRequest;
+use App\Http\Resources\AccessTokenResource;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\JsonResponse;
 use App\Services\PassportTokenService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -15,15 +16,11 @@ class AuthController extends Controller
         private readonly PassportTokenService $tokenService,
     ) {}
 
-    public function login(AuthLoginRequest $request): JsonResponse
+    public function login(AuthLoginRequest $request): AccessTokenResource
     {
-        $responseBody = $this->tokenService->issueToken($request->validated('email'), $request->validated('password'));
+        $accessToken = $this->tokenService->issueToken($request->validated('email'), $request->validated('password'));
 
-        return response()->json([
-            'access_token' => $responseBody['access_token'],
-            'token_type' => $responseBody['token_type'],
-            'expires_in' => $responseBody['expires_in'],
-        ]);
+        return new AccessTokenResource($accessToken);
     }
 
     public function register(AuthRegisterRequest $request): JsonResponse
@@ -35,15 +32,11 @@ class AuthController extends Controller
                 'password' => $request->validated('password'), // password is hashed in the model
             ]);
 
-            $responseBody = $this->tokenService->issueToken($request->validated('email'), $request->validated('password'));
+            $accessToken = $this->tokenService->issueToken($request->validated('email'), $request->validated('password'));
 
-            return [
-                'access_token' => $responseBody['access_token'],
-                'token_type' => $responseBody['token_type'],
-                'expires_in' => $responseBody['expires_in'],
-            ];
+            return $accessToken;
         });
 
-        return response()->json($result, 201);
+        return new AccessTokenResource($result)->response()->setStatusCode(201);
     }
 }

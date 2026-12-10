@@ -3,12 +3,11 @@
 namespace Tests\Feature;
 
 use App\Exceptions\TokenRequestFailedException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
-use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\Client;
+use Tests\TestCase;
 
 class LoginTest extends TestCase
 {
@@ -37,9 +36,11 @@ class LoginTest extends TestCase
 
         // Assert
         $response->assertJsonStructure([
-            'access_token',
-            'token_type',
-            'expires_in'
+            'data' => [
+                'access_token',
+                'token_type',
+                'expires_in',
+            ],
         ]);
         $response->assertStatus(200);
     }
