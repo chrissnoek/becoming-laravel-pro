@@ -2,12 +2,13 @@
 
 namespace App\Services;
 
+use App\DTO\AccessToken;
 use App\Exceptions\TokenRequestFailedException;
 use Illuminate\Http\Request;
 
 class PassportTokenService
 {
-    public function issueToken(string $email, string $password): array
+    public function issueToken(string $email, string $password): AccessToken
     {
         $appRequest = app('request');
 
@@ -35,6 +36,6 @@ class PassportTokenService
             );
         }
 
-        return $responseBody;
+        return AccessToken::fromPassportResponse($responseBody);
     }
 }
