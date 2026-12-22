@@ -18,10 +18,13 @@ class ChannelFactory extends Factory
      */
     public function definition(): array
     {
+        $slug = fake()->unique()->slug(3);
+        $title = Str::of($slug)->replace('-', ' ')->ucfirst()->toString();
+
         return [
-            'name' => $this->faker->sentence,
-            'slug' => Str::slug($this->faker->sentence, '-'),
-            'description' => $this->faker->paragraph,
+            'name' => $title,
+            'slug' => $slug,
+            'description' => fake()->paragraph(),
         ];
     }
 }
