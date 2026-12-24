@@ -19,10 +19,9 @@ class LikeFactory extends Factory
      */
     public function definition(): array
     {
-        $post = Post::factory();
         return [
             'user_id' => User::factory(),
-            'likeable_id' => $post,
+            'likeable_id' => Post::factory(),
             'likeable_type' => Post::class
         ];
     }
