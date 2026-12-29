@@ -5,15 +5,27 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCommentRequest;
 use App\Http\Requests\UpdateCommentRequest;
 use App\Models\Comment;
+use App\Models\Post;
 
 class CommentController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Post $post)
     {
-        //
+        $comments = $post->topLevelComments()->with(['user', 'likes', 'allReplies'])->get();
+        $response = [];
+        foreach ($comments as $comment) {
+            $response[] = [
+                'id' => $comment->id,
+                'user' => $comment->user,
+                'likes' => $comment->likes->count(),
+                'allReplies' => $comment->allReplies,
+                'content' => $comment->content
+            ];
+        }
+        return response($response);
     }
 
     /**
